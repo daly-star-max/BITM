@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>try{document.documentElement.classList.add("js")}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,7 +36,9 @@
   --sans:"DM Sans","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;background:var(--paper)}
+--ease:cubic-bezier(0.22, 1, 0.36, 1);
+
+html{-webkit-text-size-adjust:100%;background:var(--paper);scroll-behavior:var(--ease)}
 body{
   margin:0;background:var(--paper);color:var(--text-ink);
   font-family:var(--sans);
@@ -130,8 +133,15 @@ section{margin-bottom:64px;scroll-margin-top:132px}
 
 /* ---------- kpi ---------- */
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line-light);background:var(--paper-card);border-radius:var(--r);overflow:hidden}
-.kpi{padding:22px 24px 20px;border-right:1px solid var(--line-light);min-width:0;position:relative}
+.kpi{padding:22px 24px 20px;border-right:1px solid var(--line-light);min-width:0;position:relative;opacity:0;animation:kpiIn var(--ease) var(--kpi-delay,0) forwards}
 .kpi:last-child{border-right:0}
+@keyframes kpiIn{to{opacity:1}}
+.kpi-delay{animation-delay:.08s}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:30px;background:var(--line-light);border:1px solid var(--line-light)}
+.act{background:var(--paper-card);padding:22px 24px 20px;display:flex;flex-direction:column;gap:8px;border-top:2px solid var(--signal);opacity:0;animation:actIn var(--ease) var(--act-delay,0) forwards}
+.act:last-child{border-right:0}
+@keyframes actIn{to{opacity:1}}
+.act-delay{animation-delay:.16s}
 .kpi-top{display:flex;align-items:center;gap:9px;margin-bottom:12px}
 .kpi-name{font-size:13px;color:var(--text-ink-muted);font-weight:600;letter-spacing:.02em}
 .src{font-size:10px;font-weight:700;letter-spacing:.14em;padding:2px 7px;border-radius:1px;line-height:1.6;white-space:nowrap;text-transform:uppercase}
@@ -153,7 +163,7 @@ section{margin-bottom:64px;scroll-margin-top:132px}
 
 /* ---------- actions ---------- */
 .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:30px;background:var(--line-light);border:1px solid var(--line-light)}
-.act{background:var(--paper-card);padding:22px 24px 20px;display:flex;flex-direction:column;gap:8px;border-top:2px solid var(--signal)}
+.act{background:var(--paper-card);padding:22px 24px 20px;display:flex;flex-direction:column;gap:8px;border-top:2px solid var(--signal);opacity:0;animation:actIn var(--ease) var(--act-delay,0) forwards}
 .act.ok{border-top-color:var(--text-ink)}
 .act .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--signal-ink);text-transform:uppercase}
 .act.ok .tag{color:var(--text-dim)}
@@ -162,10 +172,11 @@ section{margin-bottom:64px;scroll-margin-top:132px}
 .act .impact{margin-top:auto;padding-top:11px;border-top:1px solid var(--line-light);font-size:13px;color:var(--text-ink-muted);display:flex;gap:10px;line-height:1.6}
 .act .impact b{color:var(--signal-ink);white-space:nowrap;font-weight:700;letter-spacing:.04em;font-size:11px;text-transform:uppercase;padding-top:2px}
 .act.ok .impact b{color:var(--text-dim)}
+.act-delay{animation-delay:.16s}
 
 /* ---------- chart card ---------- */
 .card{background:var(--paper-card);border:1px solid var(--line-light);border-radius:var(--r)}
-.chart-card{padding:24px 26px 18px}
+.chart-card{padding:24px 26px 18px;transition:background .18s var(--ease)}
 .chart-top{display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap;margin-bottom:8px}
 .chart-top h3{font-size:17px;font-weight:700;letter-spacing:-.02em;color:var(--text-ink)}
 .chart-top .note{margin-left:auto;font-size:13px;color:var(--text-ink-muted);text-align:right;max-width:440px;line-height:1.6}
@@ -199,8 +210,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}
 caption{text-align:left;font-size:12.5px;color:var(--text-dim);padding-bottom:9px;letter-spacing:.02em}
 th{text-align:right;font-weight:700;color:var(--text-ink-muted);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;padding:10px;border-bottom:1px solid var(--text-ink);white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
-td{padding:12px 10px;border-bottom:1px solid var(--line-light);text-align:right;white-space:nowrap;color:var(--text-ink)}
-tbody tr:hover{background:var(--paper-warm)}
+td{padding:12px 10px;border-bottom:1px solid var(--line-light);text-align:right;white-space:nowrap;color:var(--text-ink);transition:background .15s var(--ease)}
+tbody tr:hover{background:var(--paper-warm);transition:background .15s var(--ease)}
 td.name{font-weight:700;white-space:normal;min-width:190px;letter-spacing:-.02em}
 td .sub{display:block;font-size:12.5px;color:var(--text-dim);font-weight:400;letter-spacing:0}
 .pos{color:var(--text-ink);font-weight:700}
@@ -310,7 +321,7 @@ footer .wrap{max-width:1200px}
   th,td{font-size:9px}
 }
 @media (prefers-reduced-motion:reduce){
-  *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+  html{scroll-behavior:auto}
 }
 /* homepage token aliases (legacy inline/JS references) */
 :root{
@@ -459,7 +470,9 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
   .src.m,.src.e,.src.u{border-color:#999!important;color:#333!important}
   .pill{background:#eee!important;color:#000!important;border-color:#999!important}
 }
-</style>
+/* focus */
+.btn:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tip:focus-visible{outline:2px solid var(--blue);outline-offset:2px}</style>
 </head>
 <body>
 
