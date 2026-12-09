@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0a0a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&amp;family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&amp;display=swap" rel="stylesheet">
@@ -327,6 +328,136 @@ footer .wrap{max-width:1200px}
   --blue:#141311;
 }
 .mono{font-family:var(--mono)}
+
+/* =========================================================
+   DARK TERMINAL THEME — black base, white / red / blue signal
+   ========================================================= */
+:root{
+  --paper:#0a0a0a;
+  --paper-warm:#1b1b1b;
+  --paper-card:#141414;
+  --line-light:rgba(255,255,255,.10);
+  --line-light-strong:rgba(255,255,255,.24);
+  --text-ink:#f2f0ec;
+  --text-ink-muted:#aaa8a3;
+  --text-dim:#807d78;
+
+  --signal:#e0564a;
+  --signal-soft:#f07b6c;
+  --signal-ink:#f0756a;
+  --blue:#6f9dff;
+  --blue-soft:#9db9ff;
+  --blue-bg:rgba(111,157,255,.12);
+  --amber:#e0a44e;
+  --amber-bg:rgba(224,164,78,.12);
+
+  --ink2:#d8d5cf;
+  --muted:#aaa8a3;
+  --card:var(--paper-card);
+  --line2:rgba(255,255,255,.07);
+  --red:var(--signal);
+  --red-soft:rgba(224,86,74,.14);
+  --teal:var(--blue);
+  --teal-soft:var(--blue-bg);
+  --amber-soft:var(--amber-bg);
+}
+html,body{background:var(--paper);color:var(--text-ink)}
+body{background:var(--paper)}
+::selection{background:var(--signal);color:#fff}
+main{background:var(--paper)}
+.top{background:rgba(10,10,10,.92);border-bottom:1px solid var(--line-light);box-shadow:0 1px 0 rgba(255,255,255,.04)}
+.nav a{color:var(--text-ink-muted)}
+.nav a:hover,.nav a.on{color:var(--text-ink)}
+.demo{background:#101010;border-bottom:1px solid var(--line-light)}
+.demo b{color:var(--signal-soft)}
+
+.range button[aria-pressed="true"]{background:var(--text-ink);color:#0a0a0a;font-weight:700}
+.range button{color:#c4c1bb}
+
+.card,.kpi,.act,.box,.drop{background:var(--paper-card)}
+.chart-card,.card{box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+.kpi{background:var(--paper-card)}
+
+.src.m{border:1px solid rgba(111,157,255,.55);color:var(--blue-soft)}
+.src.e{border:1px dashed rgba(224,164,78,.55);color:var(--amber)}
+.src.u{border:1px dotted rgba(255,255,255,.30);color:var(--text-dim)}
+
+.kpi-bar{background:rgba(255,255,255,.10)}
+.kpi-bar i{background:var(--text-ink)}
+.kpi-bar i.red{background:var(--signal)}
+.kpi-bar i.teal{background:var(--blue)}
+.up{color:var(--blue-soft)}
+.down{color:var(--signal-ink)}
+.flat{color:var(--text-dim)}
+.pos{color:var(--blue-soft)}
+.neg{color:var(--signal-ink)}
+
+.act.ok{border-top-color:var(--blue)}
+.act.ok .tag,.act.ok .impact b{color:var(--blue-soft)}
+
+/* per-column accents so the four KPIs and three actions read at a glance */
+.kpi:nth-child(1){box-shadow:inset 0 2px 0 var(--blue)}
+.kpi:nth-child(2){box-shadow:inset 0 2px 0 rgba(255,255,255,.55)}
+.kpi:nth-child(3){box-shadow:inset 0 2px 0 var(--signal)}
+.kpi:nth-child(4){box-shadow:inset 0 2px 0 var(--amber)}
+.kpi:nth-child(1) .kpi-bar i{background:var(--blue)}
+.kpi:nth-child(4) .kpi-bar i{background:var(--amber)}
+.acts .act:nth-child(1){border-top-color:var(--signal)}
+.acts .act:nth-child(2){border-top-color:var(--blue)}
+.acts .act:nth-child(3){border-top-color:var(--amber)}
+.acts .act:nth-child(2) .tag,.acts .act:nth-child(2) .impact b{color:var(--blue-soft)}
+.acts .act:nth-child(3) .tag,.acts .act:nth-child(3) .impact b{color:var(--amber)}
+
+.pill.hold{border:1px solid rgba(224,164,78,.4);color:var(--amber);background:transparent}
+.pill.keep{background:var(--blue-bg);color:var(--blue-soft)}
+.pill.buy{background:var(--signal);color:#fff}
+
+.btn.ghost{background:transparent;color:var(--text-ink);border-color:rgba(255,255,255,.26)}
+.btn.ghost:hover{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.6)}
+
+.drop{border-color:rgba(255,255,255,.20);background:#0f0f0f}
+.drop.hot{border-color:var(--signal);background:rgba(224,86,74,.08)}
+.drop b{color:var(--text-ink)}
+.kv code{background:#1e1e1e;color:var(--text-ink)}
+
+.grid-line{stroke:rgba(255,255,255,.09)}
+.axis-t{fill:var(--text-ink-muted)}
+.target-line{stroke:var(--signal)}
+.target-t{fill:var(--signal-ink)}
+.val-t{fill:var(--text-ink)}
+svg.chart:focus-visible{outline:2px solid var(--blue)}
+
+.readout{border-top:1px solid var(--line-light)}
+.readout b{color:var(--text-ink)}
+tfoot td{border-top:1px solid var(--text-ink)}
+tbody tr:hover{background:#1d1d1d}
+th{border-bottom:1px solid rgba(255,255,255,.5);color:var(--text-ink-muted)}
+td{border-bottom:1px solid var(--line-light);color:var(--text-ink)}
+td .sub{color:var(--text-dim)}
+caption{color:var(--text-dim)}
+
+footer{background:#070707;border-top:1px solid var(--line-light);color:#8a8986}
+footer b{color:var(--text-ink)}
+
+.tip{background:#1c1c1c;color:var(--text-ink);border:1px solid rgba(255,255,255,.18);box-shadow:0 18px 44px rgba(0,0,0,.65)}
+.tip b{color:#9a9791}
+
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+/* print — force clean paper output on top of dark UI */
+@media print{
+  html,body,main{background:#fff!important;color:#000!important}
+  .card,.kpi,.act,.box,.drop,.kpis,.acts,.grid2{background:#fff!important;border-color:#ccc!important;box-shadow:none!important}
+  .top,.demo,.nav,.btnrow,.drop,footer{display:none!important}
+  .head-line,.head-line b,.kpi-val,.chart-top h3,.act h3,.box h3,.sec-h h2,td,th,.kv td,.kv td:first-child,.act .impact{color:#000!important}
+  .lede,.head-sub,.kpi-name,.kpi-meta,.kpi-foot,.act p,.box p,.chart-foot,.readout,.sec-h .aside,.kv td,.kv th,caption,.aside{color:#333!important}
+  .grid-line{stroke:#ddd!important}
+  .axis-t{fill:#333!important}
+  .target-t{fill:#a33!important}
+  .kpi-bar{background:#eee!important}
+  .src.m,.src.e,.src.u{border-color:#999!important;color:#333!important}
+  .pill{background:#eee!important;color:#000!important;border-color:#999!important}
+}
 </style>
 </head>
 <body>
@@ -596,14 +727,14 @@ const WEEKS = (()=>{
 const LATEST = WEEKS.length-1;
 
 const BRANDS = [
-  {id:"bitm",   name:"비트엠", self:true,  color:"#c84a3c", w:1.00, margin:0.175},
-  {id:"samsung",name:"삼성",   color:"#2a2825", w:1.35, margin:0.160},
-  {id:"lg",     name:"LG",     color:"#474441", w:1.25, margin:0.155},
-  {id:"lenovo", name:"레노버",  color:"#615d58", w:1.30, margin:0.125},
-  {id:"dell",   name:"델",     color:"#7a766f", w:0.65, margin:0.190},
-  {id:"hp",     name:"HP",     color:"#928d86", w:0.60, margin:0.180},
-  {id:"asus",   name:"ASUS",   color:"#aaa59d", w:0.55, margin:0.170},
-  {id:"msi",    name:"MSI",    color:"#c0bbb2", w:0.50, margin:0.175}
+  {id:"bitm",   name:"비트엠", self:true,  color:"#e0564a", w:1.00, margin:0.175},
+  {id:"samsung",name:"삼성",   color:"#f2f0ec", w:1.35, margin:0.160},
+  {id:"lg",     name:"LG",     color:"#d3d0ca", w:1.25, margin:0.155},
+  {id:"lenovo", name:"레노버",  color:"#b5b2ac", w:1.30, margin:0.125},
+  {id:"dell",   name:"델",     color:"#98958f", w:0.65, margin:0.190},
+  {id:"hp",     name:"HP",     color:"#7c7973", w:0.60, margin:0.180},
+  {id:"asus",   name:"ASUS",   color:"#615e58", w:0.55, margin:0.170},
+  {id:"msi",    name:"MSI",    color:"#45423d", w:0.50, margin:0.175}
 ];
 const BIDX = Object.fromEntries(BRANDS.map(b=>[b.id,b]));
 const SEGS = [
@@ -812,7 +943,7 @@ function drawChart(hostId, cfg){
       text:(cfg.vFmt?cfg.vFmt(s.vals[j]):cfg.yFmt(s.vals[j]))
     }));
     if(readout){
-      readout.innerHTML = `<span class="rd" style="font-weight:800;color:var(--ink)">${wk.label}</span>` +
+      readout.innerHTML = `<span class="rd" style="font-weight:800;color:var(--text-ink)">${wk.label}</span>` +
         items.map(it=>`<span class="rd"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${it.color}"></i>${esc(it.name)} <b>${it.text}</b></span>`).join("");
     }
     if(clientX!=null){
@@ -1008,7 +1139,7 @@ function renderPrice(){
     h:340, fromZero:false,
     series:[
       ...shown.map(id=>({name:BIDX[id].name+(BIDX[id].self?" (자사)":""), color:BIDX[id].color, self:BIDX[id].self, pick:pick(id)})),
-      {name:"경쟁 최저", color:"#8a8681", dash:true, label:false, pick:w=>{const l=low27(w);return l?l.price:0;}}
+      {name:"경쟁 최저", color:"#c4c1bb", dash:true, label:false, pick:w=>{const l=low27(w);return l?l.price:0;}}
     ],
     yFmt:v=>fmt(Math.round(v/1000))+"천",
     vFmt:v=>man(v),
@@ -1030,7 +1161,7 @@ function renderShare(){
 
   drawChart("shareChart", {
     h:320,
-    series:[{name:"자사 점유율", color:"#c84a3c", self:true, pick:w=>shareAt(w)}],
+    series:[{name:"자사 점유율", color:"#6f9dff", self:true, pick:w=>shareAt(w)}],
     target: TARGET_SHARE,
     targetLabel: "목표 "+TARGET_SHARE.toFixed(1)+"%",
     yFmt:v=>v.toFixed(1)+"%",
@@ -1051,7 +1182,7 @@ function renderSupply(){
 
   drawChart("supplyChart", {
     h:300, fromZero:false,
-    series:[{name:"메모리 가격 지수", color:"#141311", self:true, pick:w=>memAt(w)}],
+    series:[{name:"메모리 가격 지수", color:"#e0a44e", self:true, pick:w=>memAt(w)}],
     target: null,
     yFmt:v=>v.toFixed(1),
     vFmt:v=>v.toFixed(1),
@@ -1168,7 +1299,7 @@ function loadCSV(text, name){
     if(seen.has(key)){ errs.push(`${line}행: 같은 주차·브랜드·모델이 중복됩니다 (${WEEKS[wk].short} ${brandRaw} ${model})`); continue; }
     seen.add(key);
     if(!BIDX[brand]){
-      BRANDS.push({id:brand, name:brandRaw, color:"#8a8681", w:0.5, margin:0.15});
+      BRANDS.push({id:brand, name:brandRaw, color:"#9a9791", w:0.5, margin:0.15});
       BIDX[brand] = BRANDS[BRANDS.length-1];
       brandAlias[brandRaw]=brand;
     }
