@@ -1,0 +1,1216 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>비트엠 주간 모니터 시장 인텔리전스 v2</title>
+<meta name="description" content="용산 매장 운영자를 위한 주간 모니터 시장 대시보드 — 가격 갭, 점유율, 원가 압력, 발주 판단.">
+<style>
+:root{
+  --paper:#F6F4EF;
+  --card:#FFFDF9;
+  --ink:#14181C;
+  --ink2:#333B3F;
+  --muted:#545C60;
+  --line:#DDD7CB;
+  --line2:#EAE5DA;
+  --red:#C0392B;
+  --red-soft:#FBEDE9;
+  --teal:#0F6E63;
+  --teal-soft:#E8F2EF;
+  --amber:#8A5A00;
+  --amber-soft:#FBF1DC;
+  --blue:#1F4FA8;
+  --r:3px;
+  --mono:"Consolas","D2Coding",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Malgun Gothic","Apple SD Gothic Neo","Segoe UI",system-ui,sans-serif;
+  font-size:16px;line-height:1.7;letter-spacing:-.01em;
+  -webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums;
+}
+h1,h2,h3,h4{margin:0;letter-spacing:-.03em;line-height:1.3}
+p{margin:0}
+a{color:inherit}
+button,select,input{font:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+
+/* ---------- header ---------- */
+.top{position:sticky;top:0;z-index:40;background:rgba(246,244,239,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.top-in{max-width:1180px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.mark{width:30px;height:30px;background:var(--ink);color:#FFFDF9;display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:-.04em}
+.brand b{display:block;font-size:16px;letter-spacing:-.02em;line-height:1.3}
+.brand span{display:block;font-size:12.5px;color:var(--muted);line-height:1.4}
+.top-mid{display:flex;align-items:center;gap:10px;margin-left:auto}
+.wk-pick{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:4px 6px 4px 12px}
+.wk-pick label{font-size:12.5px;color:var(--muted);letter-spacing:.04em}
+.wk-pick select{border:0;background:transparent;font-size:15px;font-weight:700;padding:5px 2px;cursor:pointer}
+.range{display:flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--card)}
+.range button{border:0;background:transparent;padding:8px 12px;font-size:13.5px;color:var(--muted);cursor:pointer}
+.range button+button{border-left:1px solid var(--line)}
+.range button[aria-pressed="true"]{background:var(--ink);color:#FFFDF9;font-weight:700}
+.stamp{font-size:12.5px;color:var(--muted);line-height:1.45;text-align:right}
+.stamp b{display:block;color:var(--ink);font-size:13.5px}
+.nav{max-width:1180px;margin:0 auto;padding:0 28px 10px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:0 0 auto;text-decoration:none;font-size:14.5px;color:var(--muted);padding:7px 11px;border-bottom:2px solid transparent;white-space:nowrap}
+.nav a:hover{color:var(--ink)}
+.nav a.on{color:var(--ink);font-weight:700;border-bottom-color:var(--red)}
+.nav a em{font-style:normal;font-family:var(--mono);font-size:11.5px;color:var(--red);margin-right:6px}
+
+/* ---------- demo bar ---------- */
+.demo{background:var(--amber-soft);border-bottom:1px solid #E8D5A8;color:#5E3F00;font-size:14px}
+.demo .wrap{display:flex;align-items:center;gap:12px;padding-top:9px;padding-bottom:9px;flex-wrap:wrap}
+.demo b{font-weight:800}
+.demo a{margin-left:auto;color:#5E3F00;text-decoration:underline;text-underline-offset:3px;font-weight:700;white-space:nowrap}
+
+/* ---------- sections ---------- */
+main{padding:34px 0 80px}
+section{margin-bottom:56px;scroll-margin-top:118px}
+.sec-h{display:flex;align-items:flex-end;gap:16px;padding-bottom:12px;border-bottom:1px solid var(--ink);margin-bottom:22px}
+.sec-h .num{font-family:var(--mono);font-size:13px;color:var(--red);padding-bottom:4px}
+.sec-h h2{font-size:27px;font-weight:800}
+.sec-h .aside{margin-left:auto;font-size:13.5px;color:var(--muted);text-align:right;line-height:1.5;padding-bottom:3px}
+.lede{font-size:16.5px;color:var(--ink2);max-width:760px;margin-bottom:22px}
+.lede b{color:var(--ink)}
+
+/* ---------- headline ---------- */
+.head-line{font-size:38px;font-weight:400;line-height:1.28;letter-spacing:-.035em;margin:6px 0 10px;max-width:900px}
+.head-line b{font-weight:800}
+.head-line .u{box-shadow:inset 0 -.18em 0 var(--red-soft)}
+.head-sub{font-size:16.5px;color:var(--muted);max-width:820px;margin-bottom:26px}
+.head-sub b{color:var(--ink)}
+
+/* ---------- kpi ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line);background:var(--card);border-radius:var(--r);overflow:hidden}
+.kpi{padding:20px 22px 18px;border-right:1px solid var(--line2);min-width:0}
+.kpi:last-child{border-right:0}
+.kpi-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.kpi-name{font-size:14.5px;color:var(--muted);font-weight:600;letter-spacing:-.01em}
+.src{font-size:11.5px;font-weight:800;letter-spacing:.06em;padding:2px 6px;border:1px solid currentColor;border-radius:2px;line-height:1.4;white-space:nowrap}
+.src.m{color:var(--teal)}
+.src.e{color:var(--amber)}
+.src.u{color:var(--muted)}
+.kpi-val{font-size:44px;font-weight:800;letter-spacing:-.045em;line-height:1.05;display:flex;align-items:baseline;gap:4px}
+.kpi-val small{font-size:17px;font-weight:700;letter-spacing:-.02em;color:var(--muted)}
+.kpi-meta{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.delta{font-weight:800;font-size:13.5px}
+.up{color:var(--teal)}
+.down{color:var(--red)}
+.flat{color:var(--muted)}
+.kpi-bar{height:5px;background:var(--line2);margin-top:14px;position:relative;border-radius:1px;overflow:hidden}
+.kpi-bar i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.kpi-bar i.red{background:var(--red)}
+.kpi-bar i.teal{background:var(--teal)}
+.kpi-foot{font-size:13px;color:var(--muted);margin-top:7px}
+
+/* ---------- actions ---------- */
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}
+.act{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:var(--r);padding:18px 20px 17px;display:flex;flex-direction:column;gap:7px}
+.act.ok{border-left-color:var(--teal)}
+.act .tag{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:var(--red);text-transform:uppercase}
+.act.ok .tag{color:var(--teal)}
+.act h3{font-size:17.5px;font-weight:800;letter-spacing:-.025em}
+.act p{font-size:15px;color:var(--muted);line-height:1.65}
+.act .impact{margin-top:auto;padding-top:9px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--ink2);display:flex;gap:8px}
+.act .impact b{color:var(--red);white-space:nowrap;font-weight:800}
+.act.ok .impact b{color:var(--teal)}
+
+/* ---------- chart card ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.chart-card{padding:20px 22px 16px}
+.chart-top{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+.chart-top h3{font-size:18px;font-weight:800}
+.chart-top .note{margin-left:auto;font-size:14px;color:var(--muted);text-align:right;max-width:420px;line-height:1.55}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0 4px}
+.legend span{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--ink2)}
+.sw{width:16px;height:3px;border-radius:2px;background:var(--ink);display:inline-block}
+.sw.dash{background:none;border-top:3px dashed var(--ink)}
+.svgwrap{position:relative;margin-top:6px}
+svg.chart{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
+svg.chart:focus-visible{outline:2px solid var(--red);outline-offset:4px}
+.grid-line{stroke:var(--line2);stroke-width:1}
+.axis-t{font-size:12.5px;fill:var(--muted);font-family:"Malgun Gothic",sans-serif}
+.axis-t.mono{font-family:var(--mono);font-size:12px}
+.target-line{stroke:var(--red);stroke-width:2;stroke-dasharray:6 5}
+.target-t{font-size:12.5px;fill:var(--red);font-weight:700;font-family:"Malgun Gothic",sans-serif}
+.val-t{font-size:13px;font-weight:800;fill:var(--ink);font-family:"Malgun Gothic",sans-serif}
+.readout{margin-top:10px;font-size:14.5px;color:var(--muted);min-height:24px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line2);padding-top:10px}
+.readout b{color:var(--ink)}
+.readout .rd{display:inline-flex;align-items:center;gap:6px}
+.chart-foot{margin-top:8px;font-size:13.5px;color:var(--muted);line-height:1.6}
+details.tbl{margin-top:10px;border-top:1px solid var(--line2);padding-top:10px}
+details.tbl summary{cursor:pointer;font-size:13.5px;font-weight:700;color:var(--ink2);list-style:none;display:inline-flex;align-items:center;gap:6px}
+details.tbl summary::-webkit-details-marker{display:none}
+details.tbl summary::before{content:"▸";color:var(--red);font-size:12px;transition:transform .15s}
+details.tbl[open] summary::before{transform:rotate(90deg)}
+.tblwrap{overflow-x:auto;margin-top:10px}
+
+/* ---------- tables ---------- */
+table{width:100%;border-collapse:collapse;font-size:15px}
+caption{text-align:left;font-size:13px;color:var(--muted);padding-bottom:8px}
+th{text-align:right;font-weight:700;color:var(--muted);font-size:13.5px;letter-spacing:-.01em;padding:9px 10px;border-bottom:1px solid var(--ink);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{padding:11px 10px;border-bottom:1px solid var(--line2);text-align:right;white-space:nowrap}
+tbody tr:hover{background:#FBF8F1}
+td.name{font-weight:700;white-space:normal;min-width:180px}
+td .sub{display:block;font-size:13px;color:var(--muted);font-weight:400}
+.pos{color:var(--teal);font-weight:800}
+.neg{color:var(--red);font-weight:800}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:2px;white-space:nowrap}
+.pill.buy{background:var(--red-soft);color:#8E2A1E}
+.pill.hold{background:var(--amber-soft);color:#6B4700}
+.pill.keep{background:var(--teal-soft);color:#0B554C}
+
+/* ---------- data section ---------- */
+.grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:20px}
+.box{padding:22px 24px}
+.box h3{font-size:18px;font-weight:800;margin-bottom:8px}
+.box p{font-size:15px;color:var(--muted);line-height:1.7}
+.drop{margin-top:14px;border:2px dashed var(--line);border-radius:var(--r);padding:26px 20px;text-align:center;background:#FBF8F1;transition:border-color .15s,background .15s}
+.drop.hot{border-color:var(--red);background:var(--red-soft)}
+.drop b{display:block;font-size:15.5px;margin-bottom:4px}
+.drop span{font-size:13.5px;color:var(--muted)}
+.drop input{display:none}
+.btnrow{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--ink);background:var(--ink);color:#FFFDF9;padding:9px 16px;border-radius:var(--r);font-size:14px;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:hover{opacity:.88}
+.report{margin-top:16px;font-size:14px;line-height:1.7}
+.report .ok{color:var(--teal);font-weight:700}
+.report .bad{color:var(--red);font-weight:700}
+.report ul{margin:8px 0 0;padding-left:18px}
+.report li{margin-bottom:4px}
+.kv{width:100%;font-size:14px;border-collapse:collapse;margin-top:6px}
+.kv th{text-align:left;font-size:12.5px;padding:8px 0;border-bottom:1px solid var(--line2)}
+.kv td{text-align:left;padding:8px 0;border-bottom:1px solid var(--line2);color:var(--muted);white-space:normal}
+.kv td:first-child{width:34%;color:var(--ink);font-weight:600}
+details.meth{margin-top:16px;border-top:1px solid var(--line2);padding-top:12px}
+details.meth summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--ink2)}
+details.meth p{margin-top:10px;font-size:14px;color:var(--muted)}
+.meth ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:26px 0 46px;font-size:13px;color:var(--muted);line-height:1.7}
+footer b{color:var(--ink2)}
+
+/* ---------- tooltip ---------- */
+.tip{position:fixed;z-index:60;pointer-events:none;background:var(--ink);color:#FFFDF9;padding:10px 12px;border-radius:3px;font-size:13px;line-height:1.55;box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;transition:opacity .12s;max-width:260px}
+.tip.on{opacity:1}
+.tip b{display:block;font-size:12px;letter-spacing:.06em;color:#B9C2C6;font-family:var(--mono);margin-bottom:4px}
+.tip i{display:block;font-style:normal}
+.tip i span{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:1px}
+
+@media (max-width:1080px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .kpi:nth-child(2){border-right:0}
+  .kpi:nth-child(-n+2){border-bottom:1px solid var(--line2)}
+  .acts{grid-template-columns:1fr}
+  .grid2{grid-template-columns:1fr}
+}
+@media (max-width:720px){
+  .wrap,.top-in,.nav{padding-left:18px;padding-right:18px}
+  .head-line{font-size:28px}
+  h2{font-size:23px}
+  .kpis{grid-template-columns:1fr}
+  .kpi{border-right:0;border-bottom:1px solid var(--line2)}
+  .kpi:last-child{border-bottom:0}
+  .kpi-val{font-size:36px}
+  .top-in{gap:12px}
+  .top-mid{width:100%;margin-left:0;justify-content:space-between}
+  .stamp{display:none}
+  .sec-h{flex-wrap:wrap}
+  .sec-h .aside{margin-left:0;text-align:left;width:100%;padding-bottom:0}
+  .chart-card{padding:16px 14px 14px}
+  .act{padding:16px 16px 15px}
+}
+@media print{
+  @page{size:A4 portrait;margin:12mm}
+  .top,.demo,.nav,.acts .impact,.btnrow,.drop{display:none!important}
+  body{background:#fff;font-size:11px}
+  .wrap{max-width:none;padding:0}
+  section{margin-bottom:18px;break-inside:avoid}
+  .card,.kpi,.act{box-shadow:none;break-inside:avoid}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  details.tbl{display:none}
+  .head-line{font-size:20px}
+  .kpi-val{font-size:22px}
+  svg.chart{max-height:190px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div class="mark">B</div>
+      <div>
+        <b>비트엠 마켓 인텔리전스</b>
+        <span>용산 매장 주간 판단 자료</span>
+      </div>
+    </div>
+    <div class="top-mid">
+      <div class="wk-pick">
+        <label for="weekSel">주차</label>
+        <select id="weekSel" aria-label="주차 선택"></select>
+      </div>
+      <div class="range" role="group" aria-label="분석 기간">
+        <button type="button" data-range="6" aria-pressed="false">6주</button>
+        <button type="button" data-range="10" aria-pressed="true">10주</button>
+        <button type="button" data-range="18" aria-pressed="false">전체</button>
+      </div>
+      <div class="stamp">
+        <b id="updatedAt">—</b>
+        <span id="weekStatus">—</span>
+      </div>
+    </div>
+  </div>
+  <nav class="nav" id="nav" aria-label="구역 이동">
+    <a href="#now"><em>01</em>이번 주</a>
+    <a href="#price"><em>02</em>가격·경쟁</a>
+    <a href="#share"><em>03</em>점유율</a>
+    <a href="#supply"><em>04</em>원가 압력</a>
+    <a href="#sku"><em>05</em>모델·발주</a>
+    <a href="#data"><em>06</em>데이터</a>
+  </nav>
+</header>
+
+<div class="demo">
+  <div class="wrap">
+    <span><b>샘플 데이터</b>입니다. 구조 검증용이며 실제 발주·가격 결정에 쓰지 마세요.</span>
+    <a href="#data">실데이터 올리기 →</a>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <!-- ============ 01 이번 주 ============ -->
+  <section id="now">
+    <div class="sec-h">
+      <span class="num">01</span>
+      <h2>이번 주 판단</h2>
+      <div class="aside" id="nowAside">—</div>
+    </div>
+
+    <h1 class="head-line" id="nowHead"></h1>
+    <p class="head-sub" id="nowSub"></p>
+
+    <div class="kpis" id="kpis"></div>
+    <div class="acts" id="acts"></div>
+  </section>
+
+  <!-- ============ 02 가격 ============ -->
+  <section id="price">
+    <div class="sec-h">
+      <span class="num">02</span>
+      <h2>가격 · 경쟁</h2>
+      <div class="aside" id="priceAside">—</div>
+    </div>
+    <p class="lede" id="priceLede"></p>
+    <div class="card chart-card">
+      <div class="chart-top">
+        <h3>27형 평균 판매가</h3>
+        <div class="note" id="priceNote"></div>
+      </div>
+      <div id="priceLegend" class="legend"></div>
+      <div class="svgwrap"><div id="priceChart"></div></div>
+      <div class="readout" id="priceReadout" aria-live="polite"></div>
+      <div class="chart-foot" id="priceFoot"></div>
+      <div id="priceTable"></div>
+    </div>
+  </section>
+
+  <!-- ============ 03 점유율 ============ -->
+  <section id="share">
+    <div class="sec-h">
+      <span class="num">03</span>
+      <h2>점유율 · 목표</h2>
+      <div class="aside">목표 18.0% · 추정 기준</div>
+    </div>
+    <p class="lede" id="shareLede"></p>
+    <div class="card chart-card">
+      <div class="chart-top">
+        <h3>자사 점유율</h3>
+        <div class="note" id="shareNote"></div>
+      </div>
+      <div class="svgwrap"><div id="shareChart"></div></div>
+      <div class="readout" id="shareReadout" aria-live="polite"></div>
+      <div class="chart-foot">점유율은 <b>자사 실판매 ÷ 시장 추정 판매량</b>입니다. 분모가 추정이므로 소수점 둘째 자리는 신뢰하지 마세요.</div>
+      <div id="shareTable"></div>
+    </div>
+  </section>
+
+  <!-- ============ 04 원가 ============ -->
+  <section id="supply">
+    <div class="sec-h">
+      <span class="num">04</span>
+      <h2>원가 압력</h2>
+      <div class="aside" id="supplyAside">—</div>
+    </div>
+    <p class="lede" id="supplyLede"></p>
+    <div class="card chart-card">
+      <div class="chart-top">
+        <h3>메모리 가격 지수</h3>
+        <div class="note" id="supplyNote"></div>
+      </div>
+      <div class="svgwrap"><div id="supplyChart"></div></div>
+      <div class="readout" id="supplyReadout" aria-live="polite"></div>
+      <div class="chart-foot">지수 100 = 관측 시작 주. 모니터 원가에서 메모리 비중을 25~40%로 가정한 추정입니다.</div>
+      <div id="supplyTable"></div>
+    </div>
+  </section>
+
+  <!-- ============ 05 모델 ============ -->
+  <section id="sku">
+    <div class="sec-h">
+      <span class="num">05</span>
+      <h2>모델 · 발주</h2>
+      <div class="aside" id="skuAside">—</div>
+    </div>
+    <p class="lede">판단은 세그먼트가 아니라 모델 단위에서 나옵니다. 재고주수 3주 미만이면서 판매가 늘면 발주 확대, 6주를 넘으면 보류입니다.</p>
+    <div class="card" style="padding:20px 22px 8px">
+      <div class="chart-top" style="margin-bottom:8px">
+        <h3>이번 주 상위 모델</h3>
+        <div class="note">
+          <label for="brandFilter" style="font-size:13px;color:var(--muted);margin-right:6px">브랜드</label>
+          <select id="brandFilter" style="border:1px solid var(--line);background:var(--card);padding:5px 8px;border-radius:3px;font-size:14px"></select>
+        </div>
+      </div>
+      <div class="tblwrap"><table id="skuTable"><thead></thead><tbody></tbody></table></div>
+      <p class="chart-foot" id="skuFoot" style="padding-bottom:12px"></p>
+    </div>
+  </section>
+
+  <!-- ============ 06 데이터 ============ -->
+  <section id="data">
+    <div class="sec-h">
+      <span class="num">06</span>
+      <h2>데이터</h2>
+      <div class="aside">출처 등급 · 입력 · 검증</div>
+    </div>
+    <div class="grid2">
+      <div class="card box">
+        <h3>주간 데이터 올리기</h3>
+        <p>CSV 또는 엑셀에서 내보낸 CSV를 끌어다 놓으면 이 화면 전체가 다시 계산됩니다. 파일은 서버로 전송되지 않고 브라우저 안에서만 처리됩니다.</p>
+        <div class="drop" id="drop">
+          <b>파일을 여기에 끌어다 놓기</b>
+          <span>또는 아래 버튼으로 선택 · CSV, UTF-8</span>
+          <input type="file" id="file" accept=".csv,text/csv">
+        </div>
+        <div class="btnrow">
+          <button class="btn" type="button" id="pickBtn">파일 선택</button>
+          <button class="btn ghost" type="button" id="tplBtn">빈 서식 내려받기</button>
+          <button class="btn ghost" type="button" id="resetBtn">샘플로 되돌리기</button>
+        </div>
+        <div class="report" id="report" aria-live="polite"></div>
+      </div>
+
+      <div class="card box">
+        <h3>출처 등급</h3>
+        <table class="kv">
+          <thead><tr><th>등급</th><th>의미</th></tr></thead>
+          <tbody>
+            <tr><td><span class="src m">측정</span></td><td>POS·크롤링으로 직접 관측한 값</td></tr>
+            <tr><td><span class="src e">추정</span></td><td>표본·비율로 계산한 값. 구간을 함께 봅니다</td></tr>
+            <tr><td><span class="src u">미상</span></td><td>관측 불가. 화면에 숫자로 쓰지 않습니다</td></tr>
+          </tbody>
+        </table>
+        <details class="meth">
+          <summary>스키마와 검증 규칙</summary>
+          <table class="kv">
+            <tbody>
+              <tr><td>week</td><td>필수 · <code>2026-W47</code> 형식</td></tr>
+              <tr><td>brand</td><td>필수 · 브랜드 이름 또는 id</td></tr>
+              <tr><td>model</td><td>필수 · 모델 단위 (예: 27 QHD 180Hz)</td></tr>
+              <tr><td>segment</td><td>필수 · 24 / 27 / 32</td></tr>
+              <tr><td>units</td><td>필수 · 0 이상의 정수</td></tr>
+              <tr><td>price</td><td>필수 · 0보다 큰 정수 (원, VAT 포함)</td></tr>
+              <tr><td>cost</td><td>선택 · 매입가. 없으면 마진을 계산하지 않습니다</td></tr>
+              <tr><td>stock</td><td>선택 · 재고 수량. 없으면 재고주수를 계산하지 않습니다</td></tr>
+            </tbody>
+          </table>
+          <p>검증에서 막히는 항목: 필수 컬럼 누락, 주차 형식 오류, 숫자 아님, 음수, 같은 주차·브랜드·모델 중복. 모두 <b>행 번호와 함께</b> 표시하고, 통과한 행만 반영합니다.</p>
+        </details>
+        <details class="meth">
+          <summary>방법론과 한계</summary>
+          <p>시장 판매량은 관측값이 아닙니다. 온라인 3사 크롤링 표본과 오프라인 추정을 합산한 값이며, 실제 오차는 ±6% 수준으로 봅니다. 따라서 점유율·시장 매출은 소수점 단위까지 믿을 수 없습니다.</p>
+          <ul>
+            <li>측정: 자사 POS 판매, 경쟁 최저가, 메모리 고정거래가</li>
+            <li>추정: 시장 판매량, 경쟁사 판매량, 원가 영향</li>
+            <li>미상: 오프라인 경쟁사 재고, 경쟁사 매입가</li>
+          </ul>
+          <p>판단 기준값(목표 점유율 18.0%, 가격 갭 임계 +6.0%, 메모리 4주 변동 임계 +4.0%)은 매장 협의로 바꾸는 값입니다.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <b>비트엠 마켓 인텔리전스 v2</b> · 단일 파일 대시보드, 외부 전송 없음.<br>
+    표시되는 수치는 구조 검증용 샘플입니다. 실제 값은 06 데이터 구역에서 올려 주세요.
+  </div>
+</footer>
+
+<div class="tip" id="tip" role="tooltip" aria-hidden="true"></div>
+
+<script>
+"use strict";
+/* =========================================================
+   0. 유틸
+   ========================================================= */
+const $  = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
+const pad2 = n => String(n).padStart(2,"0");
+const fmt  = (n,d=0)=>Number(n).toLocaleString("ko-KR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const man  = n => fmt(Math.round(n))+"원";
+const pct  = (n,d=1)=>{const v=Math.abs(n)<5e-4?0:n;return (v>0?"+":"")+v.toFixed(d)+"%";};
+const pp   = (n,d=1)=>{const v=Math.abs(n)<5e-4?0:n;return (v>0?"+":"")+v.toFixed(d)+"%p";};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc  = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function rng(seed){
+  let s = seed >>> 0;
+  return function(){
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* =========================================================
+   1. 기준값
+   ========================================================= */
+const TARGET_SHARE = 18.0;   // 목표 점유율 %
+const GAP_THRESHOLD = 6.0;   // 27형 가격 갭 임계 %
+const MEM_THRESHOLD = 4.0;   // 4주 메모리 지수 변동 임계 %
+
+const WEEKS = (()=>{
+  const out=[], start=Date.UTC(2026,6,20); // 2026-07-20 (월)
+  for(let k=0;k<18;k++){
+    const s=new Date(start+k*7*864e5), e=new Date(start+(k*7+6)*864e5);
+    out.push({
+      i:k,
+      label:"2026-W"+(30+k),
+      short:"W"+(30+k),
+      period:pad2(s.getUTCMonth()+1)+"."+pad2(s.getUTCDate())+" – "+pad2(e.getUTCMonth()+1)+"."+pad2(e.getUTCDate()),
+      startMonth:pad2(s.getUTCMonth()+1), startDay:pad2(s.getUTCDate())
+    });
+  }
+  return out;
+})();
+const LATEST = WEEKS.length-1;
+
+const BRANDS = [
+  {id:"bitm",   name:"비트엠", self:true,  color:"#C0392B", w:1.00, margin:0.175},
+  {id:"samsung",name:"삼성",   color:"#1F4FA8", w:1.35, margin:0.160},
+  {id:"lg",     name:"LG",     color:"#8A1F3D", w:1.25, margin:0.155},
+  {id:"lenovo", name:"레노버",  color:"#7A4BB0", w:1.30, margin:0.125},
+  {id:"dell",   name:"델",     color:"#2E6E5E", w:0.65, margin:0.190},
+  {id:"hp",     name:"HP",     color:"#0F6E63", w:0.60, margin:0.180},
+  {id:"asus",   name:"ASUS",   color:"#8A5A00", w:0.55, margin:0.170},
+  {id:"msi",    name:"MSI",    color:"#4A5157", w:0.50, margin:0.175}
+];
+const BIDX = Object.fromEntries(BRANDS.map(b=>[b.id,b]));
+const SEGS = [
+  {id:"24", name:"24형 FHD", base:152000, units:520},
+  {id:"27", name:"27형 QHD", base:298000, units:600},
+  {id:"32", name:"32형 4K",  base:438000, units:240}
+];
+const SEGIDX = Object.fromEntries(SEGS.map(s=>[s.id,s]));
+
+const SPECS = {
+  bitm:   {24:[["24 FHD 100Hz",1.00],["24 FHD 75Hz",0.88]], 27:[["27 QHD 180Hz",1.09],["27 QHD 100Hz",0.94]], 32:[["32 4K 60Hz",1.00]]},
+  samsung:{24:[["24 FHD 75Hz",1.05]], 27:[["27 QHD 165Hz",1.14]], 32:[["32 4K 60Hz",1.10]]},
+  lg:     {24:[["24 FHD 100Hz",1.03]], 27:[["27 QHD 165Hz",1.10]], 32:[["32 4K 60Hz",1.08]]},
+  lenovo: {24:[["24 FHD 100Hz",0.94]], 27:[["27 QHD 180Hz",0.96]], 32:[["32 4K 60Hz",0.98]]},
+  dell:   {24:[["24 FHD 75Hz",1.02]], 27:[["27 QHD 120Hz",1.06]], 32:[["32 4K 60Hz",1.12]]},
+  hp:     {24:[["24 FHD 75Hz",0.97]], 27:[["27 QHD 120Hz",1.00]], 32:[["32 4K 60Hz",1.01]]},
+  asus:   {24:[["24 FHD 165Hz",1.06]], 27:[["27 QHD 180Hz",1.05]], 32:[["32 4K 60Hz",1.03]]},
+  msi:    {24:[["24 FHD 165Hz",1.04]], 27:[["27 QHD 180Hz",1.02]], 32:[["32 4K 60Hz",1.00]]}
+};
+
+const SEASON = [1.00,0.97,0.95,0.98,1.02,1.06,1.03,0.96,0.94,0.97,1.04,1.09,1.06,0.99,0.96,1.00,1.07,1.15];
+const PROMO  = [0.000,0.000,0.010,0.000,0.000,0.015,0.010,0.000,0.000,0.005,0.015,0.020,0.010,0.000,0.000,0.005,0.025,0.045];
+
+/* =========================================================
+   2. 샘플 데이터 (시드 고정)
+   ========================================================= */
+function buildSample(){
+  const R = rng(20261124);
+  const rows = [];
+  const models = [];
+  BRANDS.forEach(b=>{
+    SEGS.forEach(sg=>{
+      (SPECS[b.id][sg.id]||[]).forEach(([suffix,priceFactor],k)=>{
+        models.push({
+          id:b.id+"|"+sg.id+"|"+suffix,
+          brand:b.id, seg:sg.id, suffix,
+          name:b.name+" "+suffix,
+          priceFactor,
+          weight:(b.w*(k===0?1:0.72))
+        });
+      });
+    });
+  });
+  models.forEach(m=>{
+    const sg = SEGIDX[m.seg];
+    for(let w=0; w<WEEKS.length; w++){
+      const jitter = 0.86 + R()*0.28;
+      const promo  = 1 + PROMO[w]*(m.brand==="bitm"?0.7:1.1);
+      const units  = Math.max(4, Math.round(sg.units*m.weight*SEASON[w]*jitter));
+      const trend  = 1 - 0.0026*w;
+      const price  = Math.round(sg.base*m.priceFactor*trend*(1-PROMO[w]*0.55)/1000)*1000;
+      const cost   = Math.round(price*(1-BIDX[m.brand].margin*(0.96+R()*0.09))/1000)*1000;
+      const stock  = Math.round(units*(1.6+R()*4.4));
+      rows.push({w, brand:m.brand, model:m.name, seg:m.seg, units, price, cost, stock});
+    }
+  });
+  const mem = [];
+  for(let w=0; w<WEEKS.length; w++){
+    const base = 100 + 0.55*w + (w>=12 ? 0.95*Math.pow(w-12,1.55) : 0);
+    mem.push({w, idx: Math.round(base*(1+(R()-0.5)*0.012)*10)/10});
+  }
+  return {rows, mem, models};
+}
+
+let SAMPLE = buildSample();
+
+/* =========================================================
+   3. 상태 · 집계
+   ========================================================= */
+const state = { week: LATEST, range: 10, brand:"all", source:"sample" };
+let RAW = SAMPLE.rows.slice();
+let MEM = SAMPLE.mem.slice();
+let AGG = [];
+let MODELROWS = [];
+
+function aggregateAll(){
+  AGG = WEEKS.map(w=>({
+    units:0, revenue:0, cost:0, byBrand:{}, bySeg:{}, byModel:{}
+  }));
+  MODELROWS = [];
+  RAW.forEach(r=>{
+    const a = AGG[r.w]; if(!a) return;
+    a.units += r.units;
+    a.revenue += r.units*r.price;
+    a.cost += r.units*(r.cost||0);
+    const bb = a.byBrand[r.brand] || (a.byBrand[r.brand]={units:0,revenue:0});
+    bb.units += r.units; bb.revenue += r.units*r.price;
+    const ss = a.bySeg[r.seg] || (a.bySeg[r.seg]={units:0,revenue:0});
+    ss.units += r.units; ss.revenue += r.units*r.price;
+  });
+  // 모델 단위 (최신 주차 기준)
+  const map = {};
+  RAW.filter(r=>r.w===state.week).forEach(r=>{
+    const key = r.brand+"|"+r.model;
+    if(!map[key]) map[key] = {brand:r.brand, model:r.model, seg:r.seg, units:0, price:0, cost:0, stock:0, n:0};
+    const m = map[key];
+    m.units += r.units; m.price += r.price*r.units; m.cost += (r.cost||0)*r.units; m.stock += (r.stock||0); m.n++;
+  });
+  MODELROWS = Object.values(map).map(m=>({
+    brand:m.brand, model:m.model, seg:m.seg, units:m.units,
+    price:m.n?m.price/m.n:0, cost:m.n?m.cost/m.n:0, stock:m.stock,
+    margin:m.price? (1-(m.cost/m.price))*100 : null,
+    weeks:m.units? (m.stock/m.units) : null
+  }));
+}
+function brandUnits(id,w){ const b=AGG[w].byBrand[id]; return b?b.units:0; }
+function shareAt(w){ const t=AGG[w].units; return t? brandUnits("bitm",w)/t*100 : 0; }
+function aspOf(id,w,seg){
+  let u=0,r=0;
+  RAW.forEach(x=>{ if(x.w===w && x.brand===id && (!seg||x.seg===seg)){u+=x.units; r+=x.units*x.price;} });
+  return u? r/u : 0;
+}
+function marketAsp(w,seg){
+  let u=0,r=0;
+  RAW.forEach(x=>{ if(x.w===w && (!seg||x.seg===seg)){u+=x.units; r+=x.units*x.price;} });
+  return u? r/u : 0;
+}
+function low27(w){
+  let best=null;
+  BRANDS.filter(b=>!b.self).forEach(b=>{
+    const p = aspOf(b.id,w,"27");
+    if(p>0 && (best===null || p<best.price)) best={id:b.id, price:p};
+  });
+  return best;
+}
+function gap27(w){
+  const low = low27(w); if(!low) return null;
+  return {gap:(aspOf("bitm",w,"27")-low.price)/low.price*100, low};
+}
+function memAt(w){ const m=MEM.find(x=>x.w===w); return m?m.idx:100; }
+function memChange(w,back=4){
+  const a=memAt(Math.max(0,w-back)), b=memAt(w);
+  return a? (b/a-1)*100 : 0;
+}
+function avgMargin(w){
+  const a=AGG[w]; return a.revenue? (1-a.cost/a.revenue)*100 : 0;
+}
+
+/* =========================================================
+   4. 공통 차트
+   ========================================================= */
+const CHARTS = {};
+const TIP = $("#tip");
+
+function drawChart(hostId, cfg){
+  const host = document.getElementById(hostId);
+  const i = state.week;
+  const start = Math.max(0, i - state.range + 1);
+  const idxs = []; for(let k=start;k<=i;k++) idxs.push(k);
+  const n = idxs.length;
+  const W = 980, H = cfg.h || 330, pad = {l:70, r:86, t:26, b:42};
+  const pw = W-pad.l-pad.r, ph = H-pad.t-pad.b;
+
+  const series = cfg.series.map(s=>({...s, vals: idxs.map(k=>s.pick(k))}));
+  const all = series.flatMap(s=>s.vals);
+  if(cfg.target!=null) all.push(cfg.target);
+  let mn = Math.min(...all), mx = Math.max(...all);
+  if(cfg.fromZero) mn = Math.min(0, mn);
+  const span = (mx-mn)||1;
+  mn -= span*0.14; mx += span*0.14;
+
+  const X = j => pad.l + (n===1? pw/2 : (j/(n-1))*pw);
+  const Y = v => pad.t + ph - (v-mn)/(mx-mn)*ph;
+
+  let g = "";
+  for(let t=0;t<=4;t++){
+    const v = mn + (mx-mn)*t/4, y = Y(v);
+    g += `<line class="grid-line" x1="${pad.l}" y1="${y.toFixed(1)}" x2="${W-pad.r}" y2="${y.toFixed(1)}"/>`;
+    g += `<text class="axis-t" x="${pad.l-12}" y="${(y+4.5).toFixed(1)}" text-anchor="end">${cfg.yFmt(v)}</text>`;
+  }
+  const step = n<=6?1 : n<=10?2 : 2;
+  for(let j=0;j<n;j++){
+    if(j%step!==0 && j!==n-1) continue;
+    g += `<text class="axis-t mono" x="${X(j).toFixed(1)}" y="${H-14}" text-anchor="middle">${WEEKS[idxs[j]].short}</text>`;
+  }
+  if(cfg.target!=null){
+    const ty = Y(cfg.target);
+    g += `<line class="target-line" x1="${pad.l}" y1="${ty.toFixed(1)}" x2="${W-pad.r}" y2="${ty.toFixed(1)}"/>`;
+    g += `<text class="target-t" x="${W-pad.r}" y="${(ty-9).toFixed(1)}" text-anchor="end">${cfg.targetLabel||"목표"}</text>`;
+  }
+  series.forEach(s=>{
+    const pts = s.vals.map((v,j)=>`${X(j).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+    const last = s.vals[s.vals.length-1];
+    g += `<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="${s.self?3.4:2.2}" stroke-linejoin="round" stroke-linecap="round" ${s.dash?'stroke-dasharray="7 5"':""}/>`;
+    if(s.label!==false){
+      g += `<text class="val-t" x="${(X(n-1)+10).toFixed(1)}" y="${(Y(last)+4).toFixed(1)}" text-anchor="start" fill="${s.color}">${cfg.vFmt?cfg.vFmt(last):cfg.yFmt(last)}</text>`;
+    }
+  });
+
+  host.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" tabindex="0" role="img"
+     aria-label="${esc(cfg.aria||"추이 차트")}">${g}</svg>`;
+
+  CHARTS[hostId] = {idxs, series, cfg, pad, W, H, mn, mx, X, Y};
+
+  const svg = host.querySelector("svg");
+  const readout = document.getElementById(hostId.replace("Chart","Readout"));
+  function show(j, clientX, clientY){
+    j = clamp(j,0,n-1);
+    const wk = WEEKS[idxs[j]];
+    const items = series.map(s=>({
+      name:s.name, color:s.color, self:!!s.self,
+      text:(cfg.vFmt?cfg.vFmt(s.vals[j]):cfg.yFmt(s.vals[j]))
+    }));
+    if(readout){
+      readout.innerHTML = `<span class="rd" style="font-weight:800;color:var(--ink)">${wk.label}</span>` +
+        items.map(it=>`<span class="rd"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${it.color}"></i>${esc(it.name)} <b>${it.text}</b></span>`).join("");
+    }
+    if(clientX!=null){
+      TIP.innerHTML = `<b>${wk.label} · ${wk.period}</b>` + items.map(it=>`<i><span style="background:${it.color}"></span>${esc(it.name)} ${it.text}</i>`).join("");
+      TIP.classList.add("on"); TIP.setAttribute("aria-hidden","false");
+      const w = 240;
+      TIP.style.left = Math.min(window.innerWidth-w-12, clientX+16)+"px";
+      TIP.style.top  = Math.max(12, clientY-16)+"px";
+    }
+  }
+  function hide(){
+    TIP.classList.remove("on"); TIP.setAttribute("aria-hidden","true");
+  }
+  function idxFromEvent(e){
+    const r = svg.getBoundingClientRect();
+    const px = (e.clientX - r.left)/r.width*W;
+    return Math.round((px-pad.l)/pw*(n-1));
+  }
+  svg.addEventListener("pointermove", e=>{ if(e.pointerType==="touch") return; show(idxFromEvent(e), e.clientX, e.clientY); });
+  svg.addEventListener("pointerleave", hide);
+  svg.addEventListener("pointerdown", e=>{ show(idxFromEvent(e), e.clientX, e.clientY); });
+  svg.addEventListener("focus", ()=>show(n-1));
+  svg.addEventListener("blur", hide);
+  svg.addEventListener("keydown", e=>{
+    const cur = CHARTS[hostId].cursor==null? n-1 : CHARTS[hostId].cursor;
+    let next = cur;
+    if(e.key==="ArrowLeft") next = clamp(cur-1,0,n-1);
+    else if(e.key==="ArrowRight") next = clamp(cur+1,0,n-1);
+    else if(e.key==="Home") next = 0;
+    else if(e.key==="End") next = n-1;
+    else return;
+    e.preventDefault();
+    CHARTS[hostId].cursor = next;
+    show(next);
+  });
+  show(n-1);
+
+  // 표로 보기
+  const tblHost = document.getElementById(hostId.replace("Chart","Table"));
+  if(tblHost){
+    const head = `<tr><th>주차</th>${series.map(s=>`<th>${esc(s.name)}</th>`).join("")}</tr>`;
+    const body = idxs.slice().reverse().map((k,j)=>{
+      const idx = idxs.length-1-j;
+      return `<tr><td>${WEEKS[k].label}</td>${series.map(s=>`<td>${cfg.vFmt?cfg.vFmt(s.vals[idx]):cfg.yFmt(s.vals[idx])}</td>`).join("")}</tr>`;
+    }).join("");
+    tblHost.innerHTML = `<details class="tbl"><summary>표로 보기</summary><div class="tblwrap"><table><caption>${esc(cfg.tableCaption||"")}</caption><thead>${head}</thead><tbody>${body}</tbody></table></div></details>`;
+  }
+}
+
+/* =========================================================
+   5. 렌더
+   ========================================================= */
+function renderHeader(){
+  const w = WEEKS[state.week];
+  $("#updatedAt").textContent = w.startMonth+"."+w.startDay+" 06:00 기준";
+  $("#weekStatus").textContent = state.source==="sample"
+    ? "샘플 · " + w.period
+    : "업로드 데이터 · " + w.period;
+  $("#weekSel").value = String(state.week);
+  $$(".range button").forEach(b=>b.setAttribute("aria-pressed", String(Number(b.dataset.range)===state.range)));
+}
+
+function renderNow(){
+  const i = state.week, p = Math.max(0,i-1);
+  const units = AGG[i].units, unitsPrev = AGG[p].units;
+  const wow = unitsPrev? (units/unitsPrev-1)*100 : 0;
+  const sh = shareAt(i), shPrev = shareAt(p);
+  const g = gap27(i);
+  const gap = g? g.gap : 0;
+  const gPrev = gap27(p);
+  const gapChg = gPrev? gap - gPrev.gap : 0;
+  const mg = avgMargin(i), mgPrev = avgMargin(p);
+
+  const gapHot = gap > GAP_THRESHOLD;
+  const shareHot = sh < TARGET_SHARE;
+  const head = gapHot
+    ? `<b>27형 가격 갭이 임계에 닿았습니다.</b><br>이번 주는 <span class="u">가격 대응</span>이 먼저입니다.`
+    : shareHot
+      ? `<b>점유율이 목표 아래에 있습니다.</b><br>이번 주는 <span class="u">물량</span>이 먼저입니다.`
+      : `<b>가격과 점유율 모두 관리 범위 안입니다.</b><br>이번 주는 <span class="u">재고 회전</span>을 볼 차례입니다.`;
+  $("#nowHead").innerHTML = head;
+
+  const topModel = MODELROWS.slice().sort((a,b)=>b.units-a.units)[0];
+  $("#nowSub").innerHTML =
+    `27형 자사 평균가는 경쟁 최저가(${man(g?g.low.price:0)})보다 <b>${gap.toFixed(1)}% 높습니다</b>. `+
+    `점유율은 <b>${sh.toFixed(1)}%</b>로 목표 ${TARGET_SHARE.toFixed(1)}%까지 <b>${Math.abs(TARGET_SHARE-sh).toFixed(1)}%p</b> 남았습니다. `+
+    (topModel? `판매 1위는 <b>${esc(topModel.model)}</b>(${fmt(topModel.units)}대)입니다.` : "");
+
+  $("#nowAside").innerHTML = `${WEEKS[i].label}<br>${WEEKS[i].period}`;
+
+  const kpis = [
+    {
+      name:"자사 판매량", src:"m", val:fmt(brandUnits("bitm",i)), unit:"대",
+      delta:wow, deltaKind:"pct", bar:clamp(brandUnits("bitm",i)/Math.max(1,brandUnits("bitm",p))*50,0,100),
+      foot:`지난주 ${fmt(brandUnits("bitm",p))}대 · POS 실측`
+    },
+    {
+      name:"자사 점유율", src:"e", val:sh.toFixed(1), unit:"%",
+      delta:sh-shPrev, deltaKind:"pp",
+      bar:clamp(sh/TARGET_SHARE*100,0,100), barClass: sh>=TARGET_SHARE? "teal":"red",
+      foot:`목표 ${TARGET_SHARE.toFixed(1)}% · ${sh>=TARGET_SHARE?"달성":"미달"} · 시장은 추정`
+    },
+    {
+      name:"27형 가격 갭", src:"m", val:(gap>0?"+":"")+gap.toFixed(1), unit:"%",
+      delta:gapChg, deltaKind:"pp",
+      bar:clamp(Math.abs(gap)/GAP_THRESHOLD*100,0,100), barClass: gapHot?"red":"teal",
+      foot:`임계 +${GAP_THRESHOLD.toFixed(1)}% · 경쟁 최저 ${man(g?g.low.price:0)}`
+    },
+    {
+      name:"평균 마진율", src:"m", val:mg.toFixed(1), unit:"%",
+      delta:mg-mgPrev, deltaKind:"pp",
+      bar:clamp(mg/25*100,0,100),
+      foot:`매입가 기준 · 지난주 ${mgPrev.toFixed(1)}%`
+    }
+  ];
+  $("#kpis").innerHTML = kpis.map(k=>{
+    const d = k.delta;
+    const dcls = d==null? "flat" : d>0.05? "up" : d<-0.05? "down" : "flat";
+    const dtxt = d==null? "—" : (k.deltaKind==="pp"? pp(d) : pct(d));
+    return `<div class="kpi">
+      <div class="kpi-top"><span class="kpi-name">${k.name}</span><span class="src ${k.src}">${k.src==="m"?"측정":"추정"}</span></div>
+      <div class="kpi-val">${k.val}<small>${k.unit}</small></div>
+      <div class="kpi-meta"><span class="delta ${dcls}">${dtxt}</span><span>지난주 대비</span></div>
+      <div class="kpi-bar"><i class="${k.barClass||""}" style="width:${k.bar.toFixed(0)}%"></i></div>
+      <div class="kpi-foot">${k.foot}</div>
+    </div>`;
+  }).join("");
+
+  /* ---- 액션 3개 ---- */
+  const acts = [];
+  const lowName = g? (BIDX[g.low.id]?BIDX[g.low.id].name:g.low.id) : "경쟁사";
+  if(gapHot){
+    acts.push({tag:"가격", cls:"", title:"27형 대응가를 조정하거나 번들을 붙이십시오.",
+      body:`자사 27형 평균 ${man(aspOf("bitm",i,"27"))}는 ${lowName} 최저가 ${man(g.low.price)}보다 ${gap.toFixed(1)}% 높습니다. 가격을 그대로 두면 27형 물량이 ${(gap*1.2).toFixed(1)}% 정도 더 빠질 수 있습니다.`,
+      impact:`즉시 인하 시 마진 ${(gap*0.55).toFixed(1)}%p 감소 · 번들 유지 시 마진 -1%p 이내`});
+  } else {
+    acts.push({tag:"가격", cls:"ok", title:"27형 가격은 방어선 안에 있습니다.",
+      body:`경쟁 최저가 대비 ${gap.toFixed(1)}%로 임계 +${GAP_THRESHOLD.toFixed(1)}% 아래입니다. 이번 주는 가격을 건드리지 말고 번들 구성으로 대응하십시오.`,
+      impact:`현재 마진 ${mg.toFixed(1)}% 유지 가능`});
+  }
+  const hot = MODELROWS.filter(m=>m.weeks!=null && m.weeks<3 && m.units>0).sort((a,b)=>b.units-a.units)[0];
+  if(hot){
+    acts.push({tag:"발주", cls:"", title:`${esc(hot.model)} 발주를 앞당기십시오.`,
+      body:`재고주수 ${hot.weeks.toFixed(1)}주로 3주 미만입니다. 주간 판매 ${fmt(hot.units)}대면 다음 주 안에 소진됩니다.`,
+      impact:`권장 발주 ${fmt(Math.round(hot.units*3))}대 · 재고 3주 확보`});
+  } else {
+    const over = MODELROWS.filter(m=>m.weeks!=null).sort((a,b)=>b.weeks-a.weeks)[0];
+    acts.push({tag:"발주", cls:"ok", title:"재고는 모두 3주 이상입니다.",
+      body: over? `${esc(over.model)}이 가장 높은 ${over.weeks.toFixed(1)}주입니다. 신규 발주는 보류하고 기존 재고를 소화하십시오.` : "재고 데이터가 없어 판단하지 않았습니다.",
+      impact:`재고 데이터 ${over? "반영됨":"없음"}`});
+  }
+  const mc = memChange(i,4);
+  if(mc > MEM_THRESHOLD){
+    acts.push({tag:"원가", cls:"", title:"메모리 상승분을 다음 발주에 반영하십시오.",
+      body:`메모리 지수가 4주간 ${mc.toFixed(1)}% 올랐습니다. 모니터 원가의 25~40%가 메모리라면 4~12주 뒤 원가가 ${(mc*0.25).toFixed(1)}~${(mc*0.4).toFixed(1)}% 오릅니다.`,
+      impact:`27형 원가 +${fmt(Math.round(aspOf("bitm",i,"27")*mc*0.0025))}~${fmt(Math.round(aspOf("bitm",i,"27")*mc*0.004))}원 예상`});
+  } else {
+    acts.push({tag:"원가", cls:"ok", title:"메모리 원가 압력은 낮습니다.",
+      body:`4주 변동 ${mc.toFixed(1)}%로 임계 +${MEM_THRESHOLD.toFixed(1)}% 아래입니다. 발주 단가 협상 여지가 있습니다.`,
+      impact:`현재 마진 ${mg.toFixed(1)}% 유지`});
+  }
+  $("#acts").innerHTML = acts.map(a=>`<div class="act ${a.cls}">
+    <span class="tag">${a.tag}</span>
+    <h3>${a.title}</h3>
+    <p>${a.body}</p>
+    <div class="impact"><b>영향</b><span>${a.impact}</span></div>
+  </div>`).join("");
+}
+
+function renderPrice(){
+  const i = state.week;
+  const g = gap27(i);
+  const gap = g? g.gap : 0;
+  const gP = gap27(Math.max(0,i-1));
+  const chg = gP? gap - gP.gap : 0;
+  const hot = gap > GAP_THRESHOLD;
+
+  $("#priceAside").innerHTML = `27형 · 자사 vs 경쟁 최저<br><b style="color:${hot?"var(--red)":"var(--teal)"};font-size:15px">${gap>0?"+":""}${gap.toFixed(1)}%</b> / 임계 +${GAP_THRESHOLD.toFixed(1)}%`;
+  $("#priceLede").innerHTML =
+    `27형은 이 매장의 <b>물량과 마진이 동시에 걸린 구간</b>입니다. 가격 갭이 임계를 넘으면 물량이 빠지고, 너무 낮추면 마진이 먼저 무너집니다.`;
+  $("#priceNote").innerHTML = `지난주 대비 갭 <b>${chg>0?"+":""}${chg.toFixed(1)}%p</b> · ${hot?"임계 초과":"임계 이내"}`;
+
+  const pick = bid => w => aspOf(bid,w,"27");
+  const order = ["bitm","samsung","lg","lenovo","dell"];
+  const shown = order.filter(id=>RAW.some(r=>r.brand===id && r.seg==="27"));
+
+  $("#priceLegend").innerHTML = shown.map(id=>{
+    const b=BIDX[id];
+    return `<span><i class="sw" style="background:${b.color};${b.self?"height:4px":""}"></i>${esc(b.name)}${b.self?" (자사)":""}</span>`;
+  }).join("") + `<span><i class="sw dash" style="border-color:var(--muted)"></i>경쟁 최저</span>`;
+
+  drawChart("priceChart", {
+    h:340, fromZero:false,
+    series:[
+      ...shown.map(id=>({name:BIDX[id].name+(BIDX[id].self?" (자사)":""), color:BIDX[id].color, self:BIDX[id].self, pick:pick(id)})),
+      {name:"경쟁 최저", color:"#545C60", dash:true, label:false, pick:w=>{const l=low27(w);return l?l.price:0;}}
+    ],
+    yFmt:v=>fmt(Math.round(v/1000))+"천",
+    vFmt:v=>man(v),
+    aria:"27형 브랜드별 평균 판매가 추이",
+    tableCaption:"27형 평균 판매가 (원)"
+  });
+
+  $("#priceFoot").innerHTML = `자사 27형 판매가 ${man(aspOf("bitm",i,"27"))} · 경쟁 최저 ${man(g?g.low.price:0)} (${esc(BIDX[g?g.low.id:"lenovo"]?BIDX[g.low.id].name:"—")}) · 갭 ${gap.toFixed(1)}%`;
+}
+
+function renderShare(){
+  const i = state.week;
+  const sh = shareAt(i);
+  const sh0 = shareAt(Math.max(0,i-9));
+  const diff = sh - sh0;
+  $("#shareLede").innerHTML =
+    `점유율은 <b>자사 실판매 ÷ 시장 추정 판매량</b>입니다. 목표 ${TARGET_SHARE.toFixed(1)}%까지 <b>${Math.abs(TARGET_SHARE-sh).toFixed(1)}%p</b> ${sh>=TARGET_SHARE?"여유":"부족"}합니다.`;
+  $("#shareNote").innerHTML = `10주 전 대비 <b>${pp(diff)}</b> · ${sh>=TARGET_SHARE?"목표 달성":"목표 미달"}`;
+
+  drawChart("shareChart", {
+    h:320,
+    series:[{name:"자사 점유율", color:"#C0392B", self:true, pick:w=>shareAt(w)}],
+    target: TARGET_SHARE,
+    targetLabel: "목표 "+TARGET_SHARE.toFixed(1)+"%",
+    yFmt:v=>v.toFixed(1)+"%",
+    vFmt:v=>v.toFixed(1)+"%",
+    aria:"자사 점유율 추이와 목표선",
+    tableCaption:"자사 점유율 (%)"
+  });
+}
+
+function renderSupply(){
+  const i = state.week;
+  const mc = memChange(i,4);
+  const hot = mc > MEM_THRESHOLD;
+  $("#supplyAside").innerHTML = `4주 변동 <b style="color:${hot?"var(--red)":"var(--teal)"};font-size:15px">${pct(mc)}</b><br>임계 +${MEM_THRESHOLD.toFixed(1)}%`;
+  $("#supplyLede").innerHTML =
+    `모니터 원가는 메모리에 <b>4~12주 늦게</b> 반응합니다. 지금의 지수 상승은 다음 분기 매입가 협상에서 나타납니다.`;
+  $("#supplyNote").innerHTML = `지수 ${memAt(i).toFixed(1)} · ${hot?"원가 압력 높음":"원가 압력 낮음"}`;
+
+  drawChart("supplyChart", {
+    h:300, fromZero:false,
+    series:[{name:"메모리 가격 지수", color:"#8A5A00", self:true, pick:w=>memAt(w)}],
+    target: null,
+    yFmt:v=>v.toFixed(1),
+    vFmt:v=>v.toFixed(1),
+    aria:"메모리 가격 지수 추이",
+    tableCaption:"메모리 가격 지수 (시작=100)"
+  });
+}
+
+function renderSku(){
+  const i = state.week;
+  const rows = MODELROWS.filter(m=>state.brand==="all" || m.brand===state.brand)
+    .slice().sort((a,b)=>b.units-a.units);
+  const total = MODELROWS.reduce((s,m)=>s+m.units,0);
+  $("#skuAside").innerHTML = `${WEEKS[i].label} · 모델 ${rows.length}개<br>총 ${fmt(total)}대`;
+
+  $("#skuTable thead").innerHTML = `<tr>
+    <th>모델</th><th>판가</th><th>매입가</th><th>마진</th><th>주간 판매</th><th>점유</th><th>재고주수</th><th>제안</th>
+  </tr>`;
+  const top = rows.slice(0,14);
+  $("#skuTable tbody").innerHTML = top.map(m=>{
+    const b = BIDX[m.brand];
+    const share = total? m.units/total*100 : 0;
+    let rec = {cls:"hold", txt:"유지"};
+    if(m.weeks!=null && m.weeks<3 && m.units>0) rec = {cls:"buy", txt:"발주 확대"};
+    else if(m.weeks!=null && m.weeks>6) rec = {cls:"keep", txt:"발주 보류"};
+    return `<tr>
+      <td class="name">${esc(m.model)}<span class="sub">${esc(b?b.name:"")} · ${esc(SEGIDX[m.seg]?SEGIDX[m.seg].name:m.seg)}${b&&b.self?" · 자사":""}</span></td>
+      <td>${man(m.price)}</td>
+      <td>${m.cost? man(m.cost) : "—"}</td>
+      <td class="${m.margin==null?"":m.margin>=17?"pos":m.margin>=13?"":"neg"}">${m.margin==null?"—":m.margin.toFixed(1)+"%"}</td>
+      <td><b>${fmt(m.units)}</b></td>
+      <td>${share.toFixed(1)}%</td>
+      <td>${m.weeks==null?"—":m.weeks.toFixed(1)+"주"}</td>
+      <td><span class="pill ${rec.cls}">${rec.txt}</span></td>
+    </tr>`;
+  }).join("");
+  $("#skuFoot").textContent = rows.length>14 ? `상위 14개 표시 · 나머지 ${rows.length-14}개 모델 생략` : "전체 모델 표시";
+}
+
+function renderAll(){
+  aggregateAll();
+  renderHeader();
+  renderNow();
+  renderPrice();
+  renderShare();
+  renderSupply();
+  renderSku();
+}
+
+/* =========================================================
+   6. 데이터 입력 · 검증
+   ========================================================= */
+function parseCSV(text){
+  const rows = [];
+  let cur = [], val = "", q = false;
+  for(let i=0;i<text.length;i++){
+    const c = text[i];
+    if(q){
+      if(c==='"'){ if(text[i+1]==='"'){ val+='"'; i++; } else q=false; }
+      else val += c;
+    } else {
+      if(c==='"') q=true;
+      else if(c===",") { cur.push(val); val=""; }
+      else if(c==="\n"){ cur.push(val); rows.push(cur); cur=[]; val=""; }
+      else if(c==="\r"){ /* skip */ }
+      else val += c;
+    }
+  }
+  if(val.length || cur.length){ cur.push(val); rows.push(cur); }
+  return rows.filter(r=>r.some(x=>String(x).trim()!==""));
+}
+
+const SCHEMA = ["week","brand","model","segment","units","price","cost","stock"];
+
+function loadCSV(text, name){
+  const table = parseCSV(text.replace(/^\uFEFF/,""));
+  const errs = [], good = [];
+  if(!table.length){ report(false, ["파일이 비어 있습니다."], []); return; }
+  const head = table[0].map(h=>String(h).trim().toLowerCase());
+  const need = ["week","brand","model","segment","units","price"];
+  const missing = need.filter(n=>!head.includes(n));
+  if(missing.length){ report(false, ["필수 컬럼이 없습니다: "+missing.join(", ")], []); return; }
+  const ix = {}; head.forEach((h,k)=>ix[h]=k);
+  const weekMap = {}; WEEKS.forEach(w=>{weekMap[w.label]=w.i; weekMap[w.short]=w.i;});
+
+  let brandAlias = {};
+  BRANDS.forEach(b=>{ brandAlias[b.name]=b.id; brandAlias[b.id]=b.id; });
+
+  const seen = new Set();
+  for(let r=1;r<table.length;r++){
+    const line = r+1, cells = table[r];
+    const get = k => String(cells[ix[k]]==null?"":cells[ix[k]]).trim();
+    const wkRaw = get("week").toUpperCase().replace(/\s/g,"");
+    const wk = weekMap[wkRaw]!==undefined? weekMap[wkRaw] : weekMap[wkRaw.replace(/^2026-/,"")];
+    const brandRaw = get("brand");
+    const brand = brandAlias[brandRaw] || (brandRaw? brandRaw.toLowerCase() : "");
+    const model = get("model");
+    const seg = get("segment").replace(/[^0-9]/g,"").slice(0,2);
+    const units = Number(get("units"));
+    const price = Number(get("price"));
+    const cost = get("cost")===""? null : Number(get("cost"));
+    const stock = get("stock")===""? null : Number(get("stock"));
+
+    if(wk===undefined){ errs.push(`${line}행: 주차 형식을 알 수 없습니다 ("${get("week")}")`); continue; }
+    if(!brand){ errs.push(`${line}행: 브랜드가 비었습니다`); continue; }
+    if(!model){ errs.push(`${line}행: 모델명이 비었습니다`); continue; }
+    if(!SEGIDX[seg]){ errs.push(`${line}행: 세그먼트는 24 / 27 / 32 중 하나여야 합니다 ("${get("segment")}")`); continue; }
+    if(!isFinite(units) || units<0){ errs.push(`${line}행: units가 0 이상의 숫자가 아닙니다 ("${get("units")}")`); continue; }
+    if(!isFinite(price) || price<=0){ errs.push(`${line}행: price가 0보다 큰 숫자가 아닙니다 ("${get("price")}")`); continue; }
+    if(cost!=null && (!isFinite(cost) || cost<0)){ errs.push(`${line}행: cost가 숫자가 아닙니다 ("${get("cost")}")`); continue; }
+    if(stock!=null && (!isFinite(stock) || stock<0)){ errs.push(`${line}행: stock이 숫자가 아닙니다 ("${get("stock")}")`); continue; }
+
+    const key = wk+"|"+brand+"|"+model;
+    if(seen.has(key)){ errs.push(`${line}행: 같은 주차·브랜드·모델이 중복됩니다 (${WEEKS[wk].short} ${brandRaw} ${model})`); continue; }
+    seen.add(key);
+    if(!BIDX[brand]){
+      BRANDS.push({id:brand, name:brandRaw, color:"#6B7479", w:0.5, margin:0.15});
+      BIDX[brand] = BRANDS[BRANDS.length-1];
+      brandAlias[brandRaw]=brand;
+    }
+    good.push({w:wk, brand, model, seg, units:Math.round(units), price:Math.round(price), cost:cost==null?null:Math.round(cost), stock:stock==null?null:Math.round(stock)});
+  }
+  if(!good.length){ report(false, errs.length?errs:["유효한 행이 없습니다."], []); return; }
+  RAW = good;
+  MEM = MEM.slice(0, WEEKS.length);
+  state.source = "upload";
+  state.week = LATEST;
+  report(true, errs, good, name);
+  renderAll();
+}
+
+function report(ok, errs, rows, name){
+  const el = $("#report");
+  const max = 8;
+  el.innerHTML = `<p class="${ok?"ok":"bad"}">${ok?"통과":"중단"} — ${esc(name||"파일")} · 유효 ${rows.length}행${errs.length?", 오류 "+errs.length+"건":""}</p>`+
+    (errs.length? `<ul>${errs.slice(0,max).map(e=>`<li>${esc(e)}</li>`).join("")}${errs.length>max?`<li>외 ${errs.length-max}건</li>`:""}</ul>` : `<p style="color:var(--muted);margin-top:6px">모든 행이 스키마를 통과했습니다. 화면이 새로 계산되었습니다.</p>`);
+}
+
+/* 빈 서식 */
+function downloadTemplate(){
+  const head = SCHEMA.join(",");
+  const lines = [
+    `2026-W47,비트엠,27 QHD 180Hz,27,42,299000,246000,126`,
+    `2026-W47,삼성,27 QHD 165Hz,27,58,339000,285000,180`
+  ];
+  const blob = new Blob(["\uFEFF"+[head,...lines].join("\r\n")], {type:"text/csv;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "bitm-weekly-template.csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 800);
+}
+
+/* =========================================================
+   7. 이벤트
+   ========================================================= */
+function initWeekSelect(){
+  $("#weekSel").innerHTML = WEEKS.map(w=>`<option value="${w.i}">${w.label} · ${w.period}</option>`).join("");
+}
+function initBrandFilter(){
+  $("#brandFilter").innerHTML = `<option value="all">전체</option>` +
+    BRANDS.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join("");
+}
+function readHash(){
+  const m = /^#w(\d+)$/i.exec(location.hash||"");
+  if(m){
+    const n = Number(m[1]);
+    const hit = WEEKS.find(w=>w.short.toLowerCase()==="w"+n);
+    if(hit) state.week = hit.i;
+  }
+}
+function setHash(){
+  try{ history.replaceState(null,"","#"+WEEKS[state.week].short.toLowerCase()); }catch(e){}
+}
+
+function bind(){
+  $("#weekSel").addEventListener("change", e=>{
+    state.week = Number(e.target.value);
+    setHash(); renderAll();
+  });
+  $$(".range button").forEach(b=>b.addEventListener("click",()=>{
+    state.range = Number(b.dataset.range);
+    renderAll();
+  }));
+  $("#brandFilter").addEventListener("change", e=>{ state.brand = e.target.value; renderSku(); });
+
+  $("#pickBtn").addEventListener("click", ()=>$("#file").click());
+  $("#file").addEventListener("change", e=>{
+    const f = e.target.files && e.target.files[0]; if(!f) return;
+    const rd = new FileReader();
+    rd.onload = ()=>loadCSV(String(rd.result), f.name);
+    rd.onerror = ()=>report(false, ["파일을 읽지 못했습니다."], []);
+    rd.readAsText(f, "utf-8");
+  });
+  const drop = $("#drop");
+  ["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev, e=>{ e.preventDefault(); drop.classList.add("hot"); }));
+  ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev, e=>{ e.preventDefault(); drop.classList.remove("hot"); }));
+  drop.addEventListener("drop", e=>{
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if(!f) return;
+    const rd = new FileReader();
+    rd.onload = ()=>loadCSV(String(rd.result), f.name);
+    rd.readAsText(f, "utf-8");
+  });
+  $("#tplBtn").addEventListener("click", downloadTemplate);
+  $("#resetBtn").addEventListener("click", ()=>{
+    RAW = SAMPLE.rows.slice(); MEM = SAMPLE.mem.slice();
+    state.source = "sample"; state.brand = "all";
+    $("#brandFilter").value = "all";
+    report(true, [], RAW, "샘플 데이터");
+    renderAll();
+  });
+
+  window.addEventListener("hashchange", ()=>{ readHash(); setHash(); renderAll(); });
+
+  const secs = $$("main section[id]");
+  const links = $$("#nav a");
+  const io = new IntersectionObserver(entries=>{
+    entries.forEach(en=>{
+      if(!en.isIntersecting) return;
+      links.forEach(a=>a.classList.toggle("on", a.getAttribute("href")==="#"+en.target.id));
+    });
+  }, {rootMargin:"-30% 0px -60% 0px", threshold:0});
+  secs.forEach(s=>io.observe(s));
+}
+
+/* =========================================================
+   8. 시작
+   ========================================================= */
+(function boot(){
+  try{
+    initWeekSelect();
+    initBrandFilter();
+    readHash();
+    if(!location.hash || /^#w\d+$/i.test(location.hash)) setHash();
+    bind();
+    renderAll();
+    report(true, [], RAW, "샘플 데이터");
+  }catch(err){
+    const d = document.createElement("pre");
+    d.id="__err";
+    d.style.cssText="position:fixed;inset:auto 0 0 0;background:#C0392B;color:#fff;padding:16px;font-size:13px;z-index:999;white-space:pre-wrap";
+    d.textContent = "초기화 오류: "+(err && err.stack || err);
+    document.body.appendChild(d);
+  }
+})();
+</script>
+</body>
+</html>
